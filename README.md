@@ -111,7 +111,7 @@ run-docker --help
    - `0`：自动识别（评分 / 性能；Client 为 `.sh` 或 `.py` 均可按关键字细分）
    - `1`：OpenCompass 精度
    - `3`：评分 + 性能双报告（同一 Client 须同时含评分与性能信号）
-4. **飞书**：内置助手；在配置里填 `user_open_id` 即可收个人报告。开通助手与权限后使用。
+4. **飞书**：内置飞书助手；在配置里填 `user_open_id` 即可收个人报告，成员id 见内部飞书文档：https://kcnm6g5dkw5p.feishu.cn/wiki/YsQCwGaT0iG1A0knaeacWMx4nXA 。其他助手开通与权限后使用。
 5. **`-link` 关键字**：`eval`（评分表）/ `perf`（性能云盘）/ `both`（双写，仅 `test_type=3`）。**不再接受旧名 `yxff` / `yxpf`。**
 
 ## 运行模式（互斥）
@@ -478,8 +478,8 @@ ls -lt tmp_runtime/
 
 ## 近期能力摘要
 
-| 时间 | 要点 |
-|------|------|
+| 时间 | 要点（新增/扩展/修复/优化） |
+|------|------------------------------|
 | 07-02 | 自定义映射 path1–5；`-fb` 群推送；`-link` 写飞书表；EvalScope 报告；`-sc` 洗脚本生成 yaml |
 | 07-09 | `-re` 复用他人容器；`-m --stop -as` 批量停子任务 |
 | 07-22 | SGLang / vLLM 多机模型支持；`-sc -nn` 生成多机 yaml |
@@ -520,7 +520,7 @@ ls -lt tmp_runtime/
 | 11-17 | `-m/-nm/-ag` 队列收尾自动清理 work 下层 core dump；飞书 EvalScope 得分卡展示 timestamp/eval 路径，报告卡片格式优化 |
 | 11-19 | Phase1 超时且无严重关键字时生成 Server 兜底 MD 报告 |
 | 11-25 | 精度表按动态列宽写表（避免 Server 失败行 90202）；client 活跃时重置 Phase2 单边 stall，避免长评测误杀 |
-| 11-26 | 飞书启动上报改用 `RUN_DOCKER_DEV_VERSION`；EvalScope 得分按表头列名解析（兼容 1.15 Correct 列）；`-nm` Phase1 `fail_reason` 传到超时兜底报告 |
+| 11-26 | 修复：飞书启动上报改用 `RUN_DOCKER_DEV_VERSION`；EvalScope 得分按表头列名解析（兼容 1.15 Correct 列）；`-nm` Phase1 `fail_reason` 传到超时兜底报告 |
 
 ## 注意事项
 
