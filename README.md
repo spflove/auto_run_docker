@@ -1,6 +1,6 @@
 # run-docker · 自动化测试工具
 
-最新更新：2026-11-26（dev `0.2.11.26.3`）
+最新更新：2026-12-01（dev `0.2.12.01.1`）
 
 Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev` 查看）。
 
@@ -156,6 +156,7 @@ run-docker -bi -ir <镜像> [-cn <名>] [-o <路径>] [-is <脚本>] [-fg]
 | `-id` / `--imageid` | 镜像 ID；**不传则复用（会重启容器）**；传入则创建新容器（重名自动加后缀） |
 | `-st` / `--scheduledtime` | 定时，如 `20260327_1035` 或 `2026-03-27_10:35` |
 | `-fr` / `--forcerestart` | 与 `-st` 独立（仅 `-m` / `-nm` / `-ag`）：单独使用则立即强制释放整节点 GPU；与 `-st` 同用则到点后再释放，然后进入原有满卡等待 / 调度 |
+| `-iw` / `--idle-wait` | 扫卡 / 满卡等待上限（非 `-st`；仅 `-m` / `-nm` / `-ag`）：`<分钟>` 或 `<分钟>,<tp>`；默认 30 分钟，**>30 才生效**并增强确认轮次（可与 `-st` / `-fr` 同用） |
 | `-opencs` / `--opencompass` | OpenCompass **容器内路径**（仅 `test_type=1`；标准 / 多模型） |
 | `-re` / `--reinstat` | 复用他人容器（标准 / 单测） |
 | `-df` / `--diagnosefeishu` | 任务前发一条飞书诊断消息 |
@@ -199,6 +200,16 @@ run-docker -ag xxx.yaml -st 20260924_2200 -fr
 ```
 
 > `-fr` 与 `-st` 互相独立：单独使用则立即对各节点（`-m` / `-ag` single 为本机）强制释放整节点 GPU；与 `-st` 同用则到点后再释放，然后走原有等待 / 调度。
+
+### 可配置等卡（`-iw`，仅 `-m` / `-nm` / `-ag`）
+
+```bash
+run-docker -m xxx.yaml -iw 90          # 等卡上限 90 分钟（增强扫卡）
+run-docker -nm xxx.yaml -iw 90,8       # 满卡等待 90 分钟，可选 tp 门槛
+run-docker -ag xxx.yaml -st 20261201_2200 -fr -iw 60
+```
+
+> `-iw` 不是定时倒计时：默认约 30 分钟；传入分钟 **>30** 才拉长超时并增强确认轮次。`-m` / `-ag` 外层为扫卡等待，`-nm` / `-ag multi` 为满卡空闲门禁。
 
 ### OpenCompass 精度（容器内路径）
 
@@ -521,6 +532,7 @@ ls -lt tmp_runtime/
 | 11-19 | Phase1 超时且无严重关键字时生成 Server 兜底 MD 报告 |
 | 11-25 | 精度表按动态列宽写表（避免 Server 失败行 90202）；client 活跃时重置 Phase2 单边 stall，避免长评测误杀 |
 | 11-26 | 修复：飞书启动上报改用 `RUN_DOCKER_DEV_VERSION`；EvalScope 得分按表头列名解析（兼容 1.15 Correct 列）；`-nm` Phase1 `fail_reason` 传到超时兜底报告 |
+| 12-01 | 扩展：`-iw/--idle-wait` 可配置等卡（`<分钟>` 或 `<分钟>,<tp>`，>30 分钟生效）；`-m/-ag` 外层增强扫卡，`-nm`/多机满卡默认 30 分钟并可配确认轮次 |
 
 ## 注意事项
 
