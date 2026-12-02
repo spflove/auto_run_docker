@@ -1,6 +1,6 @@
 # run-docker · 自动化测试工具
 
-最新更新：2026-12-02（dev `0.2.12.02.1`）
+最新更新：2026-12-02（dev `0.2.12.02.3`）
 
 Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev` 查看）。
 
@@ -120,19 +120,21 @@ run-docker --help
 |------|------|------|
 | 标准任务 | `run-docker <容器> <Server> <Client> <类型> ...` | 完整测试，自定义 Client |
 | 单测模型 | `run-docker -c <容器> <Server> ...` | 内置 curl Client；`-c` 须为**第一个**参数 |
-| 多模型 | `run-docker -m <yaml> ...` | YAML 批量调度；`-m` 须为**第一个**参数 |
+| 仅 Client | `run-docker -cc <容器> <Client> <类型> ...` | 不启 Server；不改写脚本；不支持 `-re`；`-cc` 须为**第一个**参数 |
+| 多模型 | `run-docker -m <yaml> ...` | YAML 批量调度；可省略 `server_script_path` 走仅 Client；`-m` 须为**第一个**参数 |
 | 多机多任务 | `run-docker -nm <yaml> ...` | 多机串行；`-nm` 须为**第一个**参数 |
 | Agent 双容器 | `run-docker -ag <yaml> ...` | Server/Client 分容器；`-ag` 须为**第一个**参数 |
 | 多 target 编排 | `run-docker -pp <job.yaml> ...` | 用 **job yaml** 混跑多节点队列任务（`-m`/`-nm`/`-ag`）；`-pp` 须为**第一个**参数 |
 | 镜像构建导出 | `run-docker -bi ...` | 装包 / commit / 导出 tar.gz；`-bi` 须为**第一个**参数 |
 
-`-c` / `-m` / `-nm` / `-ag` / `-pp` / `-bi` 互斥，且均须作为命令第一个参数。
+`-c` / `-cc` / `-m` / `-nm` / `-ag` / `-pp` / `-bi` 互斥，且均须作为命令第一个参数。
 
 ### 基本用法
 
 ```bash
 run-docker <容器名> <Server脚本> <Client脚本> <测试类型> [可选参数...]
 run-docker -c <容器名> <Server脚本> [可选参数...]
+run-docker -cc <容器名> <Client脚本> <测试类型> [可选参数...]
 run-docker -m xxx.yaml [可选参数...]
 run-docker -nm xxx.yaml [可选参数...]
 run-docker -ag xxx.yaml [可选参数...]
@@ -533,7 +535,7 @@ ls -lt tmp_runtime/
 | 11-25 | 精度表按动态列宽写表（避免 Server 失败行 90202）；client 活跃时重置 Phase2 单边 stall，避免长评测误杀 |
 | 11-26 | 修复：飞书启动上报改用 `RUN_DOCKER_DEV_VERSION`；EvalScope 得分按表头列名解析（兼容 1.15 Correct 列）；`-nm` Phase1 `fail_reason` 传到超时兜底报告 |
 | 12-01 | 扩展：`-iw/--idle-wait` 可配置等卡（`<分钟>` 或 `<分钟>,<tp>`，>30 分钟生效）；`-m/-ag` 外层增强扫卡，`-nm`/多机满卡默认 30 分钟并可配确认轮次 |
-| 12-02 | 修复：增强等卡改为队列/任务首启一次性；`-ag multi` 用会话标记跨进程放行 |
+| 12-02 | 新增：仅 Client 模式（`-cc`）与 `-m` 省略 server 走 client-only；vLLM 性能场景临时 Server 脚本自动注入 `VLLM_SERVER_DEV_MODE`（`-m`/`-nm`/`-ag`）；修复：增强等卡改为队列/任务首启一次性（`-ag multi` 会话标记跨进程放行）；秒退完成标记误判 FAILED；优化：监控收束与打包符号检查 |
 
 ## 注意事项
 
