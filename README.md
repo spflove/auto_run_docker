@@ -1,6 +1,6 @@
 # run-docker · 自动化测试工具
 
-最新更新：2026-12-02（dev `0.2.12.02.3`）
+最新更新：2026-12-03（dev `0.2.12.03.3`）
 
 Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev` 查看）。
 
@@ -13,7 +13,7 @@ Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev`
 - 机型支持 DCU、NVIDIA
 - 自动识别测试框架 vLLM、SGLang
 - Server 启动检测与日志错误检测；只读 Server CLI 快照（EP/CP/SP/kvcache 等）
-- Client 报告生成（OpenCompass、EvalScope、bench、Hygon 性能报告；`test_type=3` 评分+性能双报告）
+- Client 报告生成（OpenCompass、EvalScope（含 RAGEval/MTEB）、bench、Hygon 性能报告；`test_type=3` 评分+性能双报告）
 - 异常清理（卡顿、常见错误、超时等）
 - 自动发送飞书消息（测试报告）；评分写表（`eval`）、性能写云盘目录（`perf`）
 - 多种模式：单测、标准、多模型（`-m`）、多机多任务（`-nm`）、Agent 双容器（`-ag`）、多 target 编排（`-pp`）、镜像构建导出（`-bi`）
@@ -235,6 +235,8 @@ run-docker -m xxx.yaml -link perf      # 性能 CSV 写云盘目录
 run-docker -m xxx.yaml -hp -link perf  # Hygon 性能报告优先 + 写入 perf
 run-docker my_container /path/s.sh /path/c.sh 3 -link both  # type=3 双写
 ```
+
+> `-link perf`：云盘加速卡目录按 `hy-smi` Card Series（BW1100/BW1000/BW/K100_AI）归类；框架版本目录含报错汇总表，Server 失败行同步写入飞书报告。
 
 ### Agent 双容器（`-ag`）
 
@@ -536,11 +538,12 @@ ls -lt tmp_runtime/
 | 11-26 | 修复：飞书启动上报改用 `RUN_DOCKER_DEV_VERSION`；EvalScope 得分按表头列名解析（兼容 1.15 Correct 列）；`-nm` Phase1 `fail_reason` 传到超时兜底报告 |
 | 12-01 | 扩展：`-iw/--idle-wait` 可配置等卡（`<分钟>` 或 `<分钟>,<tp>`，>30 分钟生效）；`-m/-ag` 外层增强扫卡，`-nm`/多机满卡默认 30 分钟并可配确认轮次 |
 | 12-02 | 新增：仅 Client 模式（`-cc`）与 `-m` 省略 server 走 client-only；vLLM 性能场景临时 Server 脚本自动注入 `VLLM_SERVER_DEV_MODE`（`-m`/`-nm`/`-ag`）；修复：增强等卡改为队列/任务首启一次性（`-ag multi` 会话标记跨进程放行）；秒退完成标记误判 FAILED；优化：监控收束与打包符号检查 |
+| 12-03 | 新增：性能云盘框架版本目录报错汇总表，Server 飞书报告写入失败行；扩展：EvalScope 支持 RAGEval/MTEB Evaluation results 识别与报告，并扩展 Results saved in/结果目录路径提取；优化：perf 云盘加速卡目录改按 hy-smi Card Series（BW1100/BW1000/BW/K100_AI），启动+写表双探缓存 |
 
 ## 注意事项
 
 - 复用容器会**重启**该容器
-- `-c` / `-m` / `-nm` / `-ag` / `-pp` / `-bi` 须为第一个参数且互斥
+- `-c` / `-cc` / `-m` / `-nm` / `-ag` / `-pp` / `-bi` 须为第一个参数且互斥
 - `-fr` 仅用于 `-m` / `-nm` / `-ag`，与 `-st` 互相独立（单独使用则立即清卡；同用则到点后再清卡）
 - `-hp` 不适用于单测模型（`-c`）
 - 停止 Agent 请用 `run-docker -ag --stop`（不要写成 `run-docker --stop -ag`）
