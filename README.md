@@ -540,7 +540,7 @@ ls -lt tmp_runtime/
 | 12-02 | 新增：仅 Client 模式（当时 `-cc`，现为 `-oc`）与 `-m` 省略 server 走 client-only；vLLM 性能场景临时 Server 脚本自动注入 `VLLM_SERVER_DEV_MODE`（`-m`/`-nm`/`-ag`）；修复：增强等卡改为队列/任务首启一次性（`-ag multi` 会话标记跨进程放行）；秒退完成标记误判 FAILED；优化：监控收束与打包符号检查 |
 | 12-03 | 新增：性能云盘框架版本目录报错汇总表，Server 飞书报告写入失败行；扩展：EvalScope 支持 RAGEval/MTEB Evaluation results 识别与报告，并扩展 Results saved in/结果目录路径提取；优化：仅 Client 短/长选项硬切为 `-oc`/`--only-client`（不再接受 `-cc`/`--client-only`）；perf 云盘加速卡目录改按 hy-smi Card Series（BW1100/BW1000/BW/K100_AI），启动+写表双探缓存 |
 | 12-07 | 修复：单测 curl 用 `requests.json` 发 chat 请求，避免中文 body 触发 latin-1 编码失败 |
-| 12-09 | 修复：WARNING/UserWarning 行跳过 `*Error:` 误杀，并修正中间匹配与换行行首正则 |
+| 12-09 | 修复：WARNING/UserWarning 行跳过 *Error: 误杀，并修正中间匹配与换行行首正则 |
 
 ## 注意事项
 
