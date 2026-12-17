@@ -1,6 +1,6 @@
 # run-docker · 自动化测试工具
 
-最新更新：2026-12-09（dev `0.2.12.09.1`）
+最新更新：2026-12-17（dev `0.2.12.17.2`）
 
 Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev` 查看）。
 
@@ -541,6 +541,7 @@ ls -lt tmp_runtime/
 | 12-03 | 新增：性能云盘框架版本目录报错汇总表，Server 飞书报告写入失败行；扩展：EvalScope 支持 RAGEval/MTEB Evaluation results 识别与报告，并扩展 Results saved in/结果目录路径提取；优化：仅 Client 短/长选项硬切为 `-oc`/`--only-client`（不再接受 `-cc`/`--client-only`）；perf 云盘加速卡目录改按 hy-smi Card Series（BW1100/BW1000/BW/K100_AI），启动+写表双探缓存 |
 | 12-07 | 修复：单测 curl 用 `requests.json` 发 chat 请求，避免中文 body 触发 latin-1 编码失败 |
 | 12-09 | 修复：WARNING/UserWarning 行跳过 *Error: 误杀，并修正中间匹配与换行行首正则 |
+| 12-17 | 新增：Phase2 路径 d——Client 报错且双边进程已死时按 cleaned 异常完成，避免空等 30min 卡死；优化：飞书 HTTP 瞬时网络退避重试；perf 表 A 列宽 260、脚本行高 100 |
 
 ## 注意事项
 
