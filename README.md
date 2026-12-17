@@ -112,7 +112,7 @@ run-docker --help
    - `1`：OpenCompass 精度
    - `3`：评分 + 性能双报告（同一 Client 须同时含评分与性能信号）
 4. **飞书**：内置飞书助手；在配置里填 `user_open_id` 即可收个人报告，成员id 见内部飞书文档：https://kcnm6g5dkw5p.feishu.cn/wiki/YsQCwGaT0iG1A0knaeacWMx4nXA 。其他助手开通与权限后使用。
-5. **`-link` 关键字**：`eval`（评分表）/ `perf`（性能云盘）/ `both`（双写，仅 `test_type=3`）。**不再接受旧名 `yxff` / `yxpf`。**
+5. **`-link` 关键字**：`eval`（评分表）/ `perf`（性能云盘）/ `both`（双写，仅 `test_type=3`）。
 
 ## 运行模式（互斥）
 
@@ -518,10 +518,10 @@ ls -lt tmp_runtime/
 | 09-07 | 只读 Server CLI 快照（EP/CP/SP/kvcache）；auto_run 后落盘、未设置并行维省略 |
 | 09-08 | `-nm` 写入 Server CLI / serve 方式 |
 | 09-09 | `-sc` 按 tp/8 用 `0.0.0.0` 填充 nm nodes；报告模块拆分，EvalScope perf 解析增强 |
-| 09-10 | `-link yxpf`：EvalScope/bench 性能 CSV 写飞书云盘；按系列表 + 模型 sheet |
+| 09-10 | `-link perf`：EvalScope/bench 性能 CSV 写飞书云盘；按系列表 + 模型 sheet |
 | 09-11 | 性能报告文件名与 Client 报告区分 |
-| 09-14 | 新增 `-hp/--hygon-perf`（优先 `hygon_das_pref_test` CSV → hygon_perf + yxpf） |
-| 09-15 | yxpf 宽表批量写入与动态列锁 |
+| 09-14 | 新增 `-hp/--hygon-perf`（优先 `hygon_das_pref_test` CSV → hygon_perf + perf） |
+| 09-15 | perf 宽表批量写入与动态列锁 |
 | 09-22 | 新增 Agent 双容器模式（`-ag`）与 `-sc -ag` 生成 YAML |
 | 09-23 | `-ag`：worker 子进程、单机并行、日志分流、Client 挂 GPU/DCU |
 | 09-24 | `-ag` 支持 `task_kind=multi`（对齐 `-nm` Phase2）；磁盘预检 / 终态汇总 / 退出码对齐 `-m` |
@@ -552,7 +552,7 @@ ls -lt tmp_runtime/
 - 停止 Agent 请用 `run-docker -ag --stop`（不要写成 `run-docker --stop -ag`）
 - 停止编排请用 `run-docker -pp --stop`（只停编排后台，不杀业务容器）
 - `test_type=1` 时 Client 须为 `.py`；`test_type=3` 时 Client 须同时含评分与性能信号
-- `-link both` 仅支持 `test_type=3`；旧关键字 `yxff` / `yxpf` 已废弃，请改用 `eval` / `perf`
+- `-link both` 仅支持 `test_type=3`
 - 脚本需落在 `allowed_directories` 挂载树内
 - 写入飞书表格 / perf 云盘需给机器人**编辑权限**；评分表仅支持表格类链接
 - 当前发布包仅支持 **Linux x86_64**
