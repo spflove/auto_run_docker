@@ -1,6 +1,6 @@
 # run-docker · 自动化测试工具
 
-最新更新：2026-12-17（dev `0.2.12.17.2`）
+最新更新：2026-12-30（dev `0.2.12.30.5`）
 
 Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev` 查看）。
 
@@ -12,14 +12,14 @@ Linux x86_64 预编译包（版本可用 `run-docker --version` / `--versiondev`
 - 任务结束（正常或异常）后自动释放资源，保留容器
 - 机型支持 DCU、NVIDIA
 - 自动识别测试框架 vLLM、SGLang
-- Server 启动检测与日志错误检测；只读 Server CLI 快照（EP/CP/SP/kvcache 等）
+- Server 启动检测与日志错误检测；只读 Server CLI 快照（EP/CP/SP/kvcache 等）；连通+能力探测与模态乱码门禁
 - Client 报告生成（OpenCompass、EvalScope（含 RAGEval/MTEB）、bench、Hygon 性能报告；`test_type=3` 评分+性能双报告）
 - 异常清理（卡顿、常见错误、超时等）
-- 自动发送飞书消息（测试报告）；评分写表（`eval`）、性能写云盘目录（`perf`）
+- 自动发送飞书消息（测试报告）；评分写表（`eval`）、性能写云盘目录（`perf`）；可选精度对比汇总报告（`-fb a-z`）
 - 多种模式：单测、标准、多模型（`-m`）、多机多任务（`-nm`）、Agent 双容器（`-ag`）、多 target 编排（`-pp`）、镜像构建导出（`-bi`）
 - 自动拉取镜像、安装构建并打包导出 `tar.gz` 镜像包（`-bi`）
 - 多 target / 多节点分发编排（`-pp`）：用 **job yaml** 调度多份队列任务 yaml（`-m`/`-nm`/`-ag`），内网任意节点发起并远程分发
-- 批量脚本清洗并生成 yaml（`-sc`）；可生成 `-m` / `-nm` / `-ag` 配置；支持 `-cut` / `-prio`
+- 批量脚本清洗并生成 yaml（`-sc`）；可生成 `-m` / `-nm` / `-ag` 配置；支持 `-cut` / `-prio-h` / `-prio-l` / `--sc-ips`
 
 ## 下载与安装
 
@@ -162,7 +162,7 @@ run-docker -bi -ir <镜像> [-cn <名>] [-o <路径>] [-is <脚本>] [-fg]
 | `-opencs` / `--opencompass` | OpenCompass **容器内路径**（仅 `test_type=1`；标准 / 多模型） |
 | `-re` / `--reinstat` | 复用他人容器（标准 / 单测） |
 | `-df` / `--diagnosefeishu` | 任务前发一条飞书诊断消息 |
-| `-fb` / `--faban` `[N]` | 推送到发版群；`N` 为配置中第几个群（从配置读 `faban_chat_id`） |
+| `-fb` / `--faban` `[N\|a-z]` | 推送到发版群；`N` 为配置中第几个群；单字母 `a-z` 同索引并开启精度对比汇总报告 |
 | `-link <URL或关键字>` | `eval` 写飞书评分表；`perf` 写性能云盘；`both` 双写（仅 `test_type=3`）；也支持 sheets/wiki 直链 |
 | `-hp` / `--hygon-perf` | 性能测试优先解析 `hygon_das_pref_test` CSV → `hygon_perf` 报告并发飞书 / 写 `perf`；失败则回退常规报告（评分任务忽略） |
 | `-rt` / `--report-type` | `csv` 或 `md`（Client 报告；Server 报错报告固定 md） |
@@ -375,9 +375,13 @@ run-docker -sc <目录A> <目录B> -id <镜像ID> -bn <名称> -type 0 \
   -client /path/client_a.py /path/client_b.py \
   -nn 10.16.1.28,10.16.1.25 10.16.1.30,10.16.1.31
 
-# 按卡数均分 YAML / 高优模型排序（可按唯一 Server 目录重复指定）
+# 按卡数均分 YAML / 高低优排序（可按唯一 Server 目录重复指定）
 run-docker -sc <目录> -id <镜像> -bn <名称> -type 0 -client <路径> \
-  -cut 8 -prio model_a,model_b
+  -cut 8 -prio-h model_a,model_b -prio-l model_c
+
+# 按 IP 任务队列 cut（与 -cut/-nn 互斥；终态文件名带主 IP；可选写出 -pp targets 骨架）
+run-docker -sc <目录> -id <镜像> -bn <名称> -type 0 -client <路径> \
+  --sc-ips 10.16.1.28,10.16.1.25 --emit-job job_targets.yaml
 
 # Agent YAML（ag_*.yaml = single；-ag -nn → multi / ag_nm_*.yaml）
 run-docker -sc <目录> -ag -id <Server镜像> [-cid <Client镜像>] \
@@ -393,7 +397,8 @@ run-docker -sc -js <config.json>
 ```
 
 可选：`-ex 模型1,模型2` 排除；`-on/--only 模型1,模型2` 仅保留（可按目录重复指定；大小写不敏感）。  
-`-cut N`：按卡数均分 YAML；`-prio NAMES`：高优模型整块靠前（只排序不筛选）。  
+`-cut N`：按卡数均分 YAML；`-prio-h NAMES`：高优整块靠前；`-prio-l NAMES`：低优整包且卡序优先（均只排序不筛选）。  
+`--sc-ips`：按 IP 队列 cut + 终态带主 IP 命名；`--emit-job`：写出 `-pp` targets 骨架（与 `-cut`/`-nn` 互斥）。  
 同目录且相同 IP 组合会合并为一份 nm yaml；单组 `-nn` 仍兼容。  
 生成的 yaml 在 Server 脚本目录内。
 
@@ -446,11 +451,10 @@ run-docker --dcu -N "10.16.1.28,10.16.1.25"
 | 项 | 说明 |
 |------|------|
 | `perform_opencompass_path` | 精度测试默认 OpenCompass **容器内**目录 |
-| `work_subdirectory` / `work_directory_prefix` | 容器内日志工作目录；若配置了 `volume_workdir`，前缀须落在其容器挂载点下 |
+| `work_subdirectory` / `work_directory_prefix` | 容器内日志工作目录 |
 | `build_image_install` | `-bi` 默认安装脚本（节点完整路径；`-is` 可覆盖） |
 | `allowed_directories` | 允许的宿主机目录挂载范围 |
-| `volume_workdir` | 独立可读写工作卷（日志/产物；勿加 `:ro`；不参与模型路径转换；留空不挂载） |
-| `volume_llm_models` / `volume_models_path` ~ `path5` | 模型等自定义映射（留空不挂载） |
+| `volume_llm_models` / `volume_models_path` ~ `path6` | 模型等自定义映射（留空不挂载） |
 | `feishu.user_open_id` | 个人飞书报告 |
 | `feishu.faban_chat_id` | 发版群 chat_id（可配置多个；配合 `-fb [N]`） |
 
@@ -542,6 +546,7 @@ ls -lt tmp_runtime/
 | 12-07 | 修复：单测 curl 用 `requests.json` 发 chat 请求，避免中文 body 触发 latin-1 编码失败 |
 | 12-09 | 修复：WARNING/UserWarning 行跳过 *Error: 误杀，并修正中间匹配与换行行首正则 |
 | 12-17 | 新增：Phase2 路径 d——Client 报错且双边进程已死时按 cleaned 异常完成，避免空等 30min 卡死；优化：飞书 HTTP 瞬时网络退避重试；perf 表 A 列宽 260、脚本行高 100 |
+| 12-30 | 新增：精度对比报告（`-fb a-z`；表1并行列、数据集表头 strip、gpqa 阈值）；`-sc` `-prio-h`/`-prio-l` 高低优与 cut 打包（全 gt8 可切 nm，无 cut 不拆 8 卡）；`--sc-ips` 按队列 cut/终态带 IP/`--emit-job`（适配 `-p2`）；扩展：Step2.5 连通+能力探测与 Step2.6 模态乱码门禁（文本真实/图音视频 stub）；修复：perf CSV 剥 utf-8-sig BOM；capability 兼容 py36；奇数节点 nm YAML；Phase1 交叉卡死兜底与 StuckTime；eval-compare 冒烟下标与空候选 IP 不回落 hostname；优化：脚本路径改写通用 `name=/path`；移除 `volume_workdir`、新增 `volume_models_path6`；vLLM 一律注入 `VLLM_SERVER_DEV_MODE=1`；perf 表头一致后再比 A2 镜像 ID；`-prio-l` cut 分桶卡序优先；Server 并行 CLI 白名单扩展（attn-dp/dcp/vp/ulysses/fsdp），serve 方式改框架-并行维-kvcache |
 
 ## 注意事项
 
